@@ -37,6 +37,8 @@ foundations-llm-rag-search/   # week 1 — OpenAI API, RAG, structured output
 agents/
   agentic_rag/                # week 2 — tool calling + agentic loops
   agentic_frameworks/         # week 3 — ToyAIKit, PydanticAI, homework
+testing_agents/               # week 4 — pytest for agents + docs agent under test
+tests/                        # pytest suite (uv run pytest)
 ```
 
 ### Foundations (LLM + RAG + search)
@@ -68,6 +70,19 @@ agents/
 | `05-homework.ipynb` | Wikipedia agent homework (search/fetch, Q1–Q6) |
 | `search_tools.py` | Shared search helpers used by the frameworks notebooks |
 
+### Testing agents
+
+| Path | Focus |
+| --- | --- |
+| `testing_agents/testing_for_agents.ipynb` | Lesson notes: first agent smoke test |
+| `testing_agents/{models,tools,doc_agent}.py` | Documentation agent under test |
+| `tests/test_agent.py` | Async pytest smoke test (real LLM) |
+
+```bash
+uv sync --group dev
+uv run pytest
+```
+
 ## Stack
 
 Managed in `pyproject.toml` via uv (lockfile committed):
@@ -75,6 +90,7 @@ Managed in `pyproject.toml` via uv (lockfile committed):
 - **LLM / agents:** `openai`, `pydantic-ai`, `toyaikit`
 - **RAG / docs:** `minsearch`, `markitdown`, `gitsource`, `python-frontmatter`
 - **Notebooks:** `jupyter`, `nest-asyncio`, `python-dotenv`, `requests`
+- **Tests (dev):** `pytest`, `pytest-asyncio`
 
 ## Notes
 

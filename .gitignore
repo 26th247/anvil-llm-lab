@@ -149,6 +149,9 @@ activemq-data/
 # SageMath parsed files
 *.sage.py
 
+# Cached docs index for the documentation agent under test
+.cache/
+
 # Environments
 .env
 .envrc
