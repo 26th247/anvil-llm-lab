@@ -50,3 +50,29 @@ class RAGResponse(BaseModel):
             "response complies. If any check fails, fix your response before submitting."
         )
     )
+
+    def to_string(self) -> str:
+        """Plain-text form for the judge (cheaper/clearer than JSON)."""
+        parts = [
+            self.answer,
+            "",
+            f"found_answer: {self.found_answer}",
+            f"confidence: {self.confidence}",
+            f"confidence_explanation: {self.confidence_explanation}",
+            f"answer_type: {self.answer_type}",
+        ]
+
+        for ref in self.references:
+            parts.append(f"reference: {ref.file_path} - {ref.explanation}")
+
+        for q in self.followup_questions:
+            parts.append(f"follow_up_question: {q}")
+
+        for check in self.checks:
+            mark = "+" if check.passed else "-"
+            parts.append(f"self_check: [{mark}] {check.rule} - {check.explanation}")
+
+        return "\n".join(parts)
+
+    def __str__(self) -> str:
+        return self.to_string()

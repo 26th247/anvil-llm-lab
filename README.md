@@ -1,6 +1,6 @@
 # anvil-llm-lab
 
-Course notebooks from [Alexey Grigorev's AI Engineering Bootcamp](https://maven.com/) (Maven). Hands-on work through LLM APIs, RAG, tool calling, and agent frameworks — kept flat at the repo root so you can open any notebook immediately.
+Course notebooks from [Alexey Grigorev's AI Engineering Bootcamp](https://maven.com/) (Maven). Hands-on work through LLM APIs, RAG, tool calling, and agent frameworks, kept flat at the repo root so you can open any notebook immediately.
 
 ## Prerequisites
 
@@ -33,11 +33,11 @@ Or open notebooks in Cursor/VS Code and pick the `.venv` kernel (`anvil-llm-lab`
 ## Layout
 
 ```text
-foundations-llm-rag-search/   # week 1 — OpenAI API, RAG, structured output
+foundations-llm-rag-search/   # week 1: OpenAI API, RAG, structured output
 agents/
-  agentic_rag/                # week 2 — tool calling + agentic loops
-  agentic_frameworks/         # week 3 — ToyAIKit, PydanticAI, homework
-testing_agents/               # week 4 — pytest for agents + docs agent under test
+  agentic_rag/                # week 2: tool calling + agentic loops
+  agentic_frameworks/         # week 3: ToyAIKit, PydanticAI, homework
+testing_agents/               # week 4: pytest for agents + docs agent under test
 tests/                        # pytest suite (uv run pytest)
 ```
 
@@ -72,15 +72,15 @@ tests/                        # pytest suite (uv run pytest)
 
 ### Testing agents
 
-| Path | Focus |
-| --- | --- |
-| `testing_agents/testing_for_agents.ipynb` | Lesson notes: first agent smoke test |
-| `testing_agents/{models,tools,doc_agent}.py` | Documentation agent under test |
-| `tests/test_agent.py` | Async pytest smoke test (real LLM) |
+- `testing_agents/testing_for_agents.ipynb` - pytest basics, tool order, output quality, costs
+- `testing_agents/llm_judges.ipynb` - LLM judge tests
+- `testing_agents/{models,tools,doc_agent}.py` - documentation agent under test
+- `tests/` - pytest suite (`test_agent.py`, `test_judge.py`, `judge.py`, cost tracker)
 
 ```bash
 uv sync --group dev
 uv run pytest
+# or: make tests
 ```
 
 ## Stack
@@ -90,7 +90,7 @@ Managed in `pyproject.toml` via uv (lockfile committed):
 - **LLM / agents:** `openai`, `pydantic-ai`, `toyaikit`
 - **RAG / docs:** `minsearch`, `markitdown`, `gitsource`, `python-frontmatter`
 - **Notebooks:** `jupyter`, `nest-asyncio`, `python-dotenv`, `requests`
-- **Tests (dev):** `pytest`, `pytest-asyncio`
+- **Tests (dev):** `pytest`, `pytest-asyncio`, `pytest-xdist`
 
 ## Notes
 

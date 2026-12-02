@@ -1,45 +1,63 @@
-"""First agent test — smoke-check that a real run returns a structured answer."""
+"""Tests for the documentation agent."""
 
 import pytest
-from dotenv import load_dotenv
 
-from doc_agent import (
-    DEFAULT_INSTRUCTIONS,
-    DocumentationAgentConfig,
-    create_agent,
-    run_agent_stream,
-)
-from tools import create_documentation_tools_cached
-
-# Load OPENAI_API_KEY (and any other secrets) before the agent talks to the API.
-load_dotenv()
-
-
-def create_test_agent():
-    """Build the same agent shape we use in notebooks / main — cached tools + config."""
-    tools = create_documentation_tools_cached()
-    agent_config = DocumentationAgentConfig(instructions=DEFAULT_INSTRUCTIONS)
-    return create_agent(agent_config, tools)
+from tests.utils import collect_tools, run_agent_test
 
 
 @pytest.mark.asyncio
-async def test_agent_runs():
-    """
-    End-to-end smoke test (real LLM + real docs index).
-
-    Checks that the structured RAGResponse has the fields we care about:
-    - answer is present
-    - confidence is a non-negative score
-    - found_answer is True for an on-topic query
-    - at least one follow-up question was generated
-    """
-    agent = create_test_agent()
-
+async def test_agent_runs(agent):
+    """Run the agent and check the structured response fields."""
     user_prompt = "llm as a judge"
-    result = await run_agent_stream(agent, user_prompt)
+    result = await run_agent_test(agent, user_prompt)
 
     search_result = result.output
     assert search_result.answer is not None
     assert search_result.confidence >= 0.0
     assert search_result.found_answer is True
     assert len(search_result.followup_questions) > 0
+
+
+@pytest.mark.asyncio
+async def test_agent_uses_tools(agent):
+    """Check that the agent searches first, then fetches at least one file."""
+    user_prompt = "llm as a judge"
+    result = await run_agent_test(agent, user_prompt)
+
+    messages = result.new_messages()
+    tool_calls = collect_tools(messages)
+
+    assert len(tool_calls) >= 2
+
+    search_call = tool_calls[0]
+    assert search_call.name == "search"
+
+    get_file_call = tool_calls[1]
+    assert get_file_call.name == "get_file"
+
+
+@pytest.mark.asyncio
+async def test_agent_includes_code_in_answer(agent):
+    """LLM-as-a-judge docs have Python examples. The answer should include them."""
+    user_prompt = "llm as a judge"
+    result = await run_agent_test(agent, user_prompt)
+
+    answer = result.output
+    assert "```python" in answer.answer
+
+
+@pytest.mark.asyncio
+async def test_agent_includes_references(agent):
+    """Check that the agent cites docs, including examples/LLM_judge.mdx."""
+    user_prompt = "llm as a judge"
+    result = await run_agent_test(agent, user_prompt)
+
+    answer = result.output
+
+    references = answer.references
+    assert len(references) >= 1
+    assert references[0].file_path is not None
+    assert references[0].explanation is not None
+
+    used_references = {r.file_path: r for r in references}
+    assert "examples/LLM_judge.mdx" in used_references
