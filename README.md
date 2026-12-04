@@ -16,6 +16,12 @@ cd anvil-llm-lab
 uv sync
 ```
 
+Streamlit chat UI for the documentation agent:
+
+```bash
+uv run streamlit run app.py
+```
+
 Create a `.env` in the repo root (gitignored):
 
 ```env
