@@ -225,3 +225,6 @@ __marimo__/
 # Downloaded book PDFs and extracted text (homework data, not code)
 books/
 books_text/
+
+# macOS metadata
+.DS_Store
