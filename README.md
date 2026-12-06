@@ -48,6 +48,7 @@ agents/
 testing_agents/               # week 4: pytest for agents + docs agent under test
 tests/                        # pytest suite (uv run pytest)
 monitoring/                   # week 5: Logfire tracing notes and demo
+evaluations/                  # week 6: offline evaluation notes
 ```
 
 ### Foundations (LLM + RAG + search)
@@ -96,6 +97,10 @@ uv run pytest
 
 - `monitoring/01-logfire.ipynb` - setup notes, session context pattern, custom events, dashboard checklist
 - `monitoring/02-trace-replay.ipynb` - download traces, rebuild PydanticAI runs, save for evaluation
+
+### Evaluations
+
+- `evaluations/01-offline-evaluation.ipynb` - equivalence partitioning, the 27-question set, labeling, judge alignment, precision and recall, quality loop
 - `app.py` - one `streamlit_session` parent span per chat, so all runs land in one Logfire trace
 - Needs `LOGFIRE_TOKEN` in `.env`. Without it the app still runs and prints spans to the console.
 
