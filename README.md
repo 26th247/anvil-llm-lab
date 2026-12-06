@@ -26,6 +26,8 @@ Create a `.env` in the repo root (gitignored):
 
 ```env
 OPENAI_API_KEY=sk-...
+LOGFIRE_TOKEN=pylf_v1_...        # optional: sends app traces to Logfire
+LOGFIRE_READ_TOKEN=pylf_v1_...   # optional: query traces for the replay lesson
 ```
 
 Start Jupyter from the project env:
@@ -45,6 +47,7 @@ agents/
   agentic_frameworks/         # week 3: ToyAIKit, PydanticAI, homework
 testing_agents/               # week 4: pytest for agents + docs agent under test
 tests/                        # pytest suite (uv run pytest)
+monitoring/                   # week 5: Logfire tracing notes and demo
 ```
 
 ### Foundations (LLM + RAG + search)
@@ -89,11 +92,18 @@ uv run pytest
 # or: make tests
 ```
 
+### Monitoring
+
+- `monitoring/01-logfire.ipynb` - setup notes, session context pattern, custom events, dashboard checklist
+- `monitoring/02-trace-replay.ipynb` - download traces, rebuild PydanticAI runs, save for evaluation
+- `app.py` - one `streamlit_session` parent span per chat, so all runs land in one Logfire trace
+- Needs `LOGFIRE_TOKEN` in `.env`. Without it the app still runs and prints spans to the console.
+
 ## Stack
 
 Managed in `pyproject.toml` via uv (lockfile committed):
 
-- **LLM / agents:** `openai`, `pydantic-ai`, `toyaikit`
+- **LLM / agents:** `openai`, `pydantic-ai`, `toyaikit`, `logfire`
 - **RAG / docs:** `minsearch`, `markitdown`, `gitsource`, `python-frontmatter`
 - **Notebooks:** `jupyter`, `nest-asyncio`, `python-dotenv`, `requests`
 - **Tests (dev):** `pytest`, `pytest-asyncio`, `pytest-xdist`

@@ -11,6 +11,7 @@ dependencies = [
     "gitsource>=0.0.5",
     "jaxn>=0.0.5",
     "jupyter>=1.1.1",
+    "logfire>=6.0.0",
     "markitdown[pdf]>=0.1.9",
     "minsearch>=0.2.0",
     "nest-asyncio>=1.6.0",

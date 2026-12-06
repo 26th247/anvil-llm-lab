@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
+import logfire
 import streamlit as st
 from dotenv import load_dotenv
 from jaxn import JSONParserHandler, StreamingJSONParser
@@ -34,6 +36,23 @@ st.set_page_config(
     page_icon="📚",
     layout="wide",
 )
+
+if not os.getenv("OPENAI_API_KEY"):
+    st.error(
+        "No OPENAI_API_KEY found. Add it to .env in the repo root "
+        "(OPENAI_API_KEY=sk-...) and rerun."
+    )
+    st.stop()
+
+
+@st.cache_resource(show_spinner=False)
+def setup_logfire():
+    # if-token-present keeps local runs working without a Logfire account.
+    logfire.configure(send_to_logfire="if-token-present")
+    logfire.instrument_pydantic_ai()
+
+
+setup_logfire()
 
 st.markdown(
     """
@@ -112,13 +131,21 @@ if "agent_messages" not in st.session_state:
     st.session_state.agent_messages = []
 if "pending_followup" not in st.session_state:
     st.session_state.pending_followup = None
+if "logfire_context" not in st.session_state:
+    with logfire.span("streamlit_session"):
+        st.session_state.logfire_context = logfire.get_context()
 
 
 @st.cache_resource(show_spinner=False)
-def load_agent():
-    tools = create_documentation_tools_cached()
+def load_tools():
+    return create_documentation_tools_cached()
+
+
+def load_agent() -> Agent:
+    # Fresh agent per run: its OpenAI client binds to this run's asyncio loop,
+    # and asyncio.run closes that loop after every question.
     config = DocumentationAgentConfig(model="openai:gpt-4o-mini")
-    return create_agent(config, tools)
+    return create_agent(config, load_tools())
 
 
 with st.spinner("Loading index…"):
@@ -133,6 +160,8 @@ with st.sidebar:
         st.session_state.messages = []
         st.session_state.agent_messages = []
         st.session_state.pending_followup = None
+        with logfire.span("streamlit_session"):
+            st.session_state.logfire_context = logfire.get_context()
         st.rerun()
 
 
@@ -339,7 +368,7 @@ async def run_streaming(user_prompt: str, message_history: list, placeholders: l
 
 
 # ── History ──────────────────────────────────────────────────────────────────
-for msg in st.session_state.messages:
+for idx, msg in enumerate(st.session_state.messages):
     with st.chat_message(msg["role"]):
         if msg["role"] == "assistant" and msg.get("activities"):
             st.markdown(
@@ -355,6 +384,16 @@ for msg in st.session_state.messages:
                 )
             if msg.get("meta"):
                 st.markdown(render_metadata(msg["meta"]), unsafe_allow_html=True)
+
+            f1, f2, _ = st.columns([1, 1, 8])
+            if f1.button("👍", key=f"upvote_{idx}"):
+                with logfire.attach_context(st.session_state.logfire_context):
+                    logfire.info("user_feedback", feedback=1)
+                st.toast("Thanks for the feedback!", icon="👍")
+            if f2.button("👎", key=f"downvote_{idx}"):
+                with logfire.attach_context(st.session_state.logfire_context):
+                    logfire.info("user_feedback", feedback=-1)
+                st.toast("Thanks for the feedback!", icon="👎")
 
 
 # ── Follow-ups for latest assistant turn ─────────────────────────────────────
@@ -372,6 +411,8 @@ if last_followups and st.session_state.pending_followup is None:
     cols = st.columns(len(last_followups))
     for col, q in zip(cols, last_followups):
         if col.button(q, key=f"followup_{hash(q)}"):
+            with logfire.attach_context(st.session_state.logfire_context):
+                logfire.info("followup_question_clicked", question=q)
             st.session_state.pending_followup = q
             st.rerun()
 
@@ -397,15 +438,16 @@ if prompt:
         answer_placeholder = st.empty()
         ref_placeholder = st.empty()
 
-        answer, metadata, followup_questions, references, new_messages, act_list = (
-            asyncio.run(
-                run_streaming(
-                    prompt,
-                    st.session_state.agent_messages,
-                    [answer_placeholder, act_placeholder, ref_placeholder],
+        with logfire.attach_context(st.session_state.logfire_context):
+            answer, metadata, followup_questions, references, new_messages, act_list = (
+                asyncio.run(
+                    run_streaming(
+                        prompt,
+                        st.session_state.agent_messages,
+                        [answer_placeholder, act_placeholder, ref_placeholder],
+                    )
                 )
             )
-        )
 
         if metadata:
             st.markdown(render_metadata(metadata), unsafe_allow_html=True)
