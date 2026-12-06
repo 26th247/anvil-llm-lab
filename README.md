@@ -101,6 +101,7 @@ uv run pytest
 ### Evaluations
 
 - `evaluations/01-offline-evaluation.ipynb` - equivalence partitioning, the 27-question set, labeling, judge alignment, precision and recall, quality loop
+- `evaluations/02-synthetic-data.ipynb` - generating questions from report pages, three judges, tuning, limits of synthetic data
 - `app.py` - one `streamlit_session` parent span per chat, so all runs land in one Logfire trace
 - Needs `LOGFIRE_TOKEN` in `.env`. Without it the app still runs and prints spans to the console.
 
